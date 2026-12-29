@@ -1,0 +1,101 @@
+{
+  "config": {
+    "command_m_s2": 10.0,
+    "t_end_s": 12.0,
+    "controller": "eta + schedule + ki x4"
+  },
+  "sweep": [
+    {
+      "thrust_n": 0,
+      "prop_fraction": 0.0,
+      "frozen": {
+        "steady_pct": 91.2,
+        "peak_pct": 104.5,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 75.0,
+        "qbar_ratio": 0.68
+      },
+      "live": {
+        "steady_pct": 91.2,
+        "peak_pct": 104.5,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 75.0,
+        "qbar_ratio": 0.68
+      },
+      "delta_steady_pts": 0.0
+    },
+    {
+      "thrust_n": 1500,
+      "prop_fraction": 0.2,
+      "frozen": {
+        "steady_pct": 96.5,
+        "peak_pct": 104.7,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 75.0,
+        "qbar_ratio": 1.45
+      },
+      "live": {
+        "steady_pct": 97.7,
+        "peak_pct": 104.8,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 66.7,
+        "qbar_ratio": 1.48
+      },
+      "delta_steady_pts": 1.2
+    },
+    {
+      "thrust_n": 3000,
+      "prop_fraction": 0.25,
+      "frozen": {
+        "steady_pct": 99.7,
+        "peak_pct": 104.8,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 75.0,
+        "qbar_ratio": 2.39
+      },
+      "live": {
+        "steady_pct": 102.4,
+        "peak_pct": 106.3,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 58.5,
+        "qbar_ratio": 2.55
+      },
+      "delta_steady_pts": 2.7
+    },
+    {
+      "thrust_n": 8000,
+      "prop_fraction": 0.4,
+      "frozen": {
+        "steady_pct": 91.2,
+        "peak_pct": 116.0,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 75.0,
+        "qbar_ratio": 3.4
+      },
+      "live": {
+        "steady_pct": 89.2,
+        "peak_pct": 152.3,
+        "t90_s": 0.1,
+        "mass_start": 75.0,
+        "mass_end": 45.0,
+        "qbar_ratio": 3.21
+      },
+      "delta_steady_pts": -2.0
+    }
+  ],
+  "no_motor_live": {
+    "steady_pct": 91.2,
+    "peak_pct": 104.5,
+    "t90_s": 0.1,
+    "mass_start": 75.0,
+    "mass_end": 75.0,
+    "qbar_ratio": 0.68
+  }
+}

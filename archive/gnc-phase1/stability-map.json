@@ -1,0 +1,50 @@
+{
+  "schema": "stability-map/1.0",
+  "gains": {
+    "qbar": 92014.4420635093,
+    "mach": 1.5599193355404926,
+    "omega_n": 13.40932286159608,
+    "BW": 20.113984292394118,
+    "K_q": 0.08201398775966673,
+    "K_a": 0.0021685594235410473,
+    "K_acc": 0.013085511054668361,
+    "k_alpha": 6.034195287718235,
+    "k_i": 2.4136781150872944,
+    "cn": 17.016208529290214,
+    "cma": -17.69361421548369,
+    "cmd": 22.524222713270863
+  },
+  "design_point": {
+    "mach": 1.5599193355404926,
+    "alt_m": 5000.0,
+    "bw_closed_loop": 74.50414773728909,
+    "sigma_cl": 0.15506895186082792,
+    "zeta_cl_oscillatory_only": NaN,
+    "gain_margin_db": null,
+    "actuator_lag_rad": 0.30170976438591174
+  },
+  "envelope": {
+    "n_alt": 16,
+    "n_mach": 26,
+    "unstable_fraction": 0.0,
+    "bw_min": 10.174634027476063,
+    "bw_max": 114.85512424239369,
+    "bw_median": 56.647145280789466,
+    "bw_spread_ratio": 11.288378916846883
+  },
+  "gain_tolerance": {
+    "0.8": true,
+    "0.9": true,
+    "1.0": true,
+    "1.1": true,
+    "1.2": true,
+    "1.3": true,
+    "1.5": true,
+    "2.0": true
+  },
+  "notes": [
+    "Linearised pitch loop only; no saturation, no nonlinear aero.",
+    "Fixed gains from design_point_gains(); plant varies with (M, h).",
+    "Unstable cells are plotted as NaN so they do not contaminate the colour scale; the hatch marks them."
+  ]
+}

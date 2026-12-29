@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or the results it reproduces, please cite it as below."
+title: "Conceptual guided-vehicle design tools: a unit-consistency audit protocol"
+type: software
+authors:
+  - family-names: Gad
+    given-names: M. K.
+    orcid: "https://orcid.org/0009-0000-9466-8746"
+version: "2.1"
+date-released: "2026-12-29"
+doi: "10.5281/zenodo.25731624"
+url: "https://doi.org/10.5281/zenodo.25731624"
+repository-code: "https://github.com/HERO77177/gnc-studio"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - conceptual design
+  - design tool verification
+  - unit consistency
+  - dimensional analysis
+  - proportional navigation
+  - Monte Carlo
+  - reproducibility

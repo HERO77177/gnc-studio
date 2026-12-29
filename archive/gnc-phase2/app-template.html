@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GNC Studio — aerodynamic &amp; guidance design bench</title>
+<style>
+  :root{
+    --paper:#faf8f4; --panel:#fffefb; --ink:#1b1a17; --muted:#6e6a61;
+    --rule:#ddd7cb; --rust:#a8412a; --teal:#2c5a5e; --green:#3f6b3a;
+    --amber:#a8730f; --mono:"SFMono-Regular",ui-monospace,"Menlo","Consolas",monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+  body{padding:0 0 60px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  header.mast{padding:26px 0 18px;border-bottom:2px solid var(--ink)}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--rust)}
+  h1{font-family:var(--serif);font-size:34px;line-height:1.1;margin:6px 0 4px;font-weight:600}
+  .sub{color:var(--muted);max-width:70ch;font-size:13.5px}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
+    border:1px solid var(--green);color:var(--green);padding:4px 9px;border-radius:2px;margin-top:12px}
+  .badge.bad{border-color:var(--rust);color:var(--rust)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+  .shell{display:grid;grid-template-columns:352px 1fr;gap:26px;margin-top:22px;align-items:start}
+  @media (max-width:900px){.shell{grid-template-columns:1fr}}
+
+  .panel{background:var(--panel);border:1px solid var(--rule)}
+  .panel h2{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    margin:0;padding:9px 13px;border-bottom:1px solid var(--rule);color:var(--muted);background:#f6f3ec}
+
+  fieldset{border:0;margin:0;padding:11px 13px 13px;border-bottom:1px solid var(--rule)}
+  fieldset:last-of-type{border-bottom:0}
+  legend{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--rust);padding:0 0 7px}
+  .row{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin-bottom:6px}
+  .row label{font-size:12.5px;color:#3a3833}
+  .row .unit{color:var(--muted);font-size:11px;margin-left:3px}
+  input[type=number]{width:100%;padding:5px 7px;border:1px solid var(--rule);background:#fff;
+    font-family:var(--mono);font-size:12.5px;text-align:right;border-radius:2px;color:var(--ink)}
+  input[type=number]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(44,90,94,.12)}
+  select{width:100%;padding:5px 7px;border:1px solid var(--rule);background:#fff;font-size:12.5px;border-radius:2px}
+  .presets{padding:10px 13px;border-bottom:1px solid var(--rule);display:flex;gap:6px;flex-wrap:wrap}
+  .presets button{font-family:var(--mono);font-size:10.5px;padding:4px 8px;border:1px solid var(--rule);
+    background:#fff;cursor:pointer;border-radius:2px;color:#3a3833}
+  .presets button:hover{border-color:var(--teal);color:var(--teal)}
+
+  nav.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);flex-wrap:wrap;background:#f6f3ec}
+  nav.tabs button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    padding:10px 15px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--muted)}
+  nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--rust);background:var(--panel)}
+  .view{padding:18px}
+  .view[hidden]{display:none}
+
+  h3{font-family:var(--serif);font-size:17px;margin:0 0 3px;font-weight:600}
+  .lede{color:var(--muted);font-size:12.5px;margin:0 0 14px;max-width:78ch}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}
+  th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);border-bottom:1px solid var(--rule);padding:5px 6px;font-weight:400}
+  td{padding:5px 6px;border-bottom:1px solid #eeeae1}
+  td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+  tr.em td{background:#f7f4ed;font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--rule);
+    border:1px solid var(--rule);margin-bottom:16px}
+  .card{background:var(--panel);padding:9px 11px}
+  .card .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .card .v{font-family:var(--mono);font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .card .u{font-size:10.5px;color:var(--muted)}
+
+  .notes{margin:0;padding:0;list-style:none;font-size:12.5px}
+  .notes li{padding:6px 0 6px 22px;border-bottom:1px solid #eeeae1;position:relative}
+  .notes li:before{position:absolute;left:0;top:6px;font-family:var(--mono);font-size:10px}
+  .notes li.ok:before{content:"OK";color:var(--green)}
+  .notes li.warn:before{content:"!!";color:var(--amber)}
+  .notes li.err:before{content:"XX";color:var(--rust)}
+  .notes li.note:before{content:"--";color:var(--muted)}
+
+  svg.chart{width:100%;height:auto;display:block;margin:4px 0 16px;background:#fff;border:1px solid var(--rule)}
+  .chart-cap{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin:-11px 0 16px}
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 16px}
+  .actions button{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    padding:8px 14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;border-radius:2px}
+  .actions button.ghost{background:#fff;color:var(--ink)}
+  .actions button:disabled{opacity:.45;cursor:progress}
+
+  .eq{font-family:var(--mono);font-size:12px;background:#f7f4ed;border-left:2px solid var(--teal);
+    padding:7px 11px;margin:6px 0;overflow-x:auto;white-space:pre;color:#22201c}
+  .fx{font-family:var(--serif);font-style:italic}
+
+  footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:11.5px}
+  .scroll{max-height:340px;overflow:auto}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;border:1px solid var(--rule);border-radius:2px;color:var(--muted)}
+  .pill.hot{border-color:var(--rust);color:var(--rust)}
+
+  /* ===== Phase-3 additions: design rater, switches, polish ===== */
+  aside.panel{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+  @media (max-width:900px){aside.panel{position:static;max-height:none}}
+  .panel{box-shadow:0 1px 0 rgba(27,26,23,.04),0 6px 18px -14px rgba(27,26,23,.5)}
+  nav.tabs button{position:relative;transition:color .15s}
+  nav.tabs button[aria-selected=true]{color:var(--ink)}
+  nav.tabs button:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--rust);
+    transform:scaleX(0);transform-origin:left;transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+  nav.tabs button[aria-selected=true]:after{transform:scaleX(1)}
+  .card{transition:background .15s}
+  .card:hover{background:#fffdf7}
+
+  .rate-head{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:center;
+    border:1px solid var(--rule);background:linear-gradient(180deg,#fffefb,#f9f6ef);padding:8px 16px 4px}
+  @media (max-width:760px){.rate-head{grid-template-columns:1fr}}
+  .gauge{width:100%;max-width:300px;height:auto;display:block}
+  .gauge .num{font-family:var(--serif);font-size:52px;font-weight:600;fill:var(--ink)}
+  .gauge .den{font-family:var(--mono);font-size:10px;fill:var(--muted);letter-spacing:.14em}
+  .gauge .lbl{font-family:var(--mono);font-size:9px;fill:#a29a8b}
+  .gauge .gr{font-family:var(--mono);font-size:26px;font-weight:700}
+  .rate-meta .tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+    text-transform:uppercase;padding:3px 8px;border:1px solid;border-radius:2px;margin-bottom:9px}
+  .rate-meta h3{font-size:22px;margin:0 0 6px}
+  .rate-meta p{margin:0;color:#3a3833;font-size:13px;max-width:52ch}
+  .rate-meta .small{margin-top:10px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+
+  .crit{width:100%;border-collapse:collapse;font-size:12.5px}
+  .crit td{padding:7px 6px;border-bottom:1px solid #efebe2;vertical-align:middle}
+  .crit .bar{width:132px}
+  .crit .track{height:6px;background:#eeeae1;position:relative;border-radius:1px;overflow:hidden}
+  .crit .fill{position:absolute;left:0;top:0;bottom:0;background:var(--teal);transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  .crit .fill.warn{background:var(--amber)}
+  .crit .fill.bad{background:var(--rust)}
+  .crit .w{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .crit .why{font-size:10.5px;color:var(--muted);line-height:1.3;display:-webkit-box;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .crit tr:hover td{background:#fdfbf6}
+
+  .moves{display:grid;gap:10px;margin:6px 0 18px}
+  .move{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:start;
+    border:1px solid var(--rule);border-left:3px solid var(--rust);background:#fff;padding:11px 13px}
+  .move .pts{font-family:var(--mono);font-size:19px;color:var(--rust);text-align:right;line-height:1.1}
+  .move .pts small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .move .t{font-size:13px}
+  .move .t b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);display:block;margin-bottom:3px;font-weight:400}
+  .move.good{border-left-color:var(--green)}
+  .move.good .pts{color:var(--green)}
+
+  .sw{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0}
+  .sw label{font-size:12.5px}
+  .sw .hint{display:block;font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+  .switch{position:relative;width:38px;height:20px;border-radius:11px;background:#dcd6c9;cursor:pointer;
+    transition:background .18s;border:0;padding:0}
+  .switch:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}
+  .switch[aria-checked=true]{background:var(--teal)}
+  .switch[aria-checked=true]:after{transform:translateX(18px)}
+  .switch:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+  .ladder td.n{font-family:var(--mono)}
+  .ladder tr.best td{background:#f2f6f0}
+  @media (max-width:760px){
+    .crit .why{display:none}
+    .crit td{padding:7px 4px}
+    .crit .bar{width:92px}
+    .crit .track{height:5px}
+    .gauge{max-width:230px;margin:0 auto}
+    .move{grid-template-columns:62px 1fr;gap:10px}
+    .rate-head{padding:10px 12px}
+  }
+  @media print{nav.tabs,.actions,aside{display:none}.view[hidden]{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">GNC Studio 3.3 · general-form design bench · four switches, nine criteria</div>
+    <h1>Does the airframe you typed actually fly?</h1>
+    <p class="sub">Every coefficient below is derived from the geometry you enter — nothing is a free parameter.
+      Static margin, control authority and the guidance loop are computed by the same equations that were
+      audited line by line, then re-checked in your browser against a fixed reference set.</p>
+    <div class="badge" id="selftest-badge"><span class="dot"></span><span id="selftest-text">running self-test…</span></div>
+  </header>
+
+  <div class="shell">
+    <!-- ==================== INPUTS ==================== -->
+    <aside class="panel">
+      <h2>Reference geometry</h2>
+      <div class="presets" id="presets"></div>
+
+      <fieldset><legend>Body</legend>
+        <div class="row"><label>Diameter<span class="unit">m</span></label><input type="number" id="d" step="0.005" min="0.02"></div>
+        <div class="row"><label>Length<span class="unit">m</span></label><input type="number" id="L" step="0.05" min="0.2"></div>
+        <div class="row"><label>Nose length<span class="unit">m</span></label><input type="number" id="nose" step="0.02" min="0.05"></div>
+      </fieldset>
+
+      <fieldset><legend>Mass &amp; inertia</legend>
+        <div class="row"><label>Mass<span class="unit">kg</span></label><input type="number" id="mass" step="1" min="0.5"></div>
+        <div class="row"><label>I<sub>yy</sub> (pitch)<span class="unit">kg·m²</span></label><input type="number" id="Iyy" step="0.5" min="0.01"></div>
+        <div class="row"><label>I<sub>xx</sub> (roll)<span class="unit">kg·m²</span></label><input type="number" id="Ixx" step="0.05" min="0.001"></div>
+      </fieldset>
+
+      <fieldset><legend>Propellant · enter a burn rate to model mass loss</legend>
+        <div class="row"><label>Propellant fraction<span class="unit">% of wet</span></label><input type="number" id="propPct" step="5" min="0" max="70"></div>
+        <div class="row"><label>Burn rate ṁ<span class="unit">kg/s</span></label><input type="number" id="mdot" step="0.1" min="0"></div>
+        <div class="row"><label>Specific impulse<span class="unit">s</span></label><input type="number" id="isp" step="10" min="100"></div>
+        <div class="sw"><label for="sw-mass">Mass dynamics (F-12)<span class="hint">One live mass for forces, accelerometer and scheduled gains. Off reproduces the historical artefact where a burning body kept its take-off mass.</span></label>
+          <button class="switch" id="sw-mass" role="switch" aria-checked="true" aria-label="mass dynamics"></button></div>
+      </fieldset>
+
+      <fieldset><legend>Stations from nose</legend>
+        <div class="row"><label>x<sub>cg</sub></label><input type="number" id="xCg" step="0.01"></div>
+        <div class="row"><label>x<sub>fin AC</sub></label><input type="number" id="xFin" step="0.01"></div>
+      </fieldset>
+
+      <fieldset><legend>Fin (per panel)</legend>
+        <div class="row"><label>Root chord<span class="unit">m</span></label><input type="number" id="root" step="0.01" min="0.02"></div>
+        <div class="row"><label>Tip chord<span class="unit">m</span></label><input type="number" id="tip" step="0.01" min="0.01"></div>
+        <div class="row"><label>Exposed span<span class="unit">m</span></label><input type="number" id="span" step="0.01" min="0.01"></div>
+        <div class="row"><label>Count</label><input type="number" id="nFin" step="1" min="3" max="8"></div>
+      </fieldset>
+
+      <fieldset><legend>Flight condition</legend>
+        <div class="row"><label>Altitude<span class="unit">m</span></label><input type="number" id="h0" step="250" min="0" max="20000"></div>
+        <div class="row"><label>Speed<span class="unit">m/s</span></label><input type="number" id="v0" step="10" min="50"></div>
+        <div class="row"><label>Flight-path angle<span class="unit">°</span></label><input type="number" id="fpa" step="0.5"></div>
+      </fieldset>
+
+      <fieldset><legend>Guidance &amp; control</legend>
+        <div class="row"><label>Nav constant N</label><input type="number" id="navN" step="0.5" min="2" max="6"></div>
+        <div class="row"><label>Guidance rate<span class="unit">Hz</span></label><input type="number" id="guidHz" step="10" min="10" max="500"></div>
+        <div class="row"><label>Seeker noise σ<span class="unit">°/s</span></label><input type="number" id="sig" step="0.05" min="0"></div>
+        <div class="row"><label>Accel limit<span class="unit">m/s²</span></label><input type="number" id="aMax" step="10" min="10"></div>
+        <div class="row"><label>Fin limit<span class="unit">°</span></label><input type="number" id="dMax" step="1" min="2" max="35"></div>
+        <div class="row"><label>Fin rate limit<span class="unit">°/s</span></label><input type="number" id="dRate" step="20" min="20"></div>
+        <div class="row"><label>Actuator τ<span class="unit">s</span></label><input type="number" id="tau" step="0.005" min="0.002"></div>
+      </fieldset>
+
+      <fieldset><legend>Controller options · off by default</legend>
+        <div class="sw"><label for="sw-eta">Trim feedforward η<span class="hint">Divide the incidence inversion by the live η. Removes the constant 30 % overshoot.</span></label>
+          <button class="switch" id="sw-eta" role="switch" aria-checked="false" aria-label="trim feedforward"></button></div>
+        <div class="sw"><label for="sw-gs">Gain schedule on q̄<span class="hint">Recompute K<sub>a</sub> and K<sub>q</sub> from the live q̄ and Mach instead of freezing them at the design point.</span></label>
+          <button class="switch" id="sw-gs" role="switch" aria-checked="false" aria-label="gain schedule"></button></div>
+        <div class="sw"><label for="ki-mult">Integrator multiplier<span class="hint">k<sub>i</sub> × this. The reference loop integrates at 0.4·k<sub>α</sub>, which is slow against a 0.1 s short period.</span></label>
+          <input type="number" id="ki-mult" value="1" step="0.5" min="1" max="12" style="width:64px"></div>
+        <div class="hint" style="padding-top:4px;font-size:10.5px;color:var(--muted)">With all three off the model reproduces the audited reference exactly — the self-test above is the proof. Turn them on to see the Phase-3 fixes in the Response and Engagement tabs.</div>
+      </fieldset>
+
+      <fieldset><legend>Target</legend>
+        <div class="row"><label>Closing speed<span class="unit">m/s</span></label><input type="number" id="tgtV" step="20"></div>
+        <div class="row"><label>Manoeuvre<span class="unit">g</span></label><input type="number" id="tgtG" step="0.5" min="0"></div>
+        <div class="row"><label>Initial range<span class="unit">m</span></label><input type="number" id="tgtR" step="250" min="500"></div>
+      </fieldset>
+    </aside>
+
+    <!-- ==================== OUTPUT ==================== -->
+    <section class="panel">
+      <nav class="tabs" id="tabs">
+        <button data-view="rate" aria-selected="true">Rating</button>
+        <button data-view="design" aria-selected="false">Design</button>
+        <button data-view="envelope" aria-selected="false">Envelope</button>
+        <button data-view="response" aria-selected="false">Response</button>
+        <button data-view="engagement" aria-selected="false">Engagement</button>
+        <button data-view="verify" aria-selected="false">Verification</button>
+      </nav>
+
+      <!-- ---------- RATING ---------- -->
+      <div class="view" id="view-rate">
+        <h3>Design rating</h3>
+        <p class="lede">Nine criteria, weighted to 100, recomputed from your geometry on every keystroke. The corners of
+          each criterion are engineering limits, not preferences — the table below shows the value, the weight and the
+          score so you can disagree with any of it. Every weak criterion carries the numeric move that recovers its points.</p>
+        <div class="rate-head">
+          <div id="gauge-holder"></div>
+          <div class="rate-meta" id="rate-meta"></div>
+        </div>
+        <div class="moves" id="rate-moves"></div>
+        <table class="crit" id="rate-crit"></table>
+        <div id="rate-curve"></div>
+        <p class="lede" style="margin-top:4px">The curve is the single highest-leverage knob: static margin and trim
+          efficiency trade against each other as the CG moves, and the peak is where those two curves cross. It is
+          computed by re-scoring the same nine criteria at thirteen CG stations, not by fitting anything.</p>
+      </div>
+
+      <!-- ---------- DESIGN ---------- -->
+      <div class="view" id="view-design" hidden>
+        <h3>What the geometry implies</h3>
+        <p class="lede">These are not inputs. C<sub>mα</sub> is forced to equal −C<sub>Nα</sub>·SM, so the set is
+          internally consistent by construction — the defect that made the original calculator's parameter sheet
+          describe three different aircraft at once.</p>
+        <div class="cards" id="design-cards"></div>
+        <table id="design-table"></table>
+        <ul class="notes" id="design-notes"></ul>
+      </div>
+
+      <!-- ---------- ENVELOPE ---------- -->
+      <div class="view" id="view-envelope" hidden>
+        <h3>Static margin across the Mach range</h3>
+        <p class="lede">A single geometry produces a static margin that moves with compressibility. The hatched band
+          is where the analytic deck is a placeholder — treat it as a shape, not a value.</p>
+        <div id="env-chart"></div>
+        <table id="env-table"></table>
+      </div>
+
+      <!-- ---------- RESPONSE ---------- -->
+      <div class="view" id="view-response" hidden>
+        <h3>Can it hold the command?</h3>
+        <p class="lede">A lateral acceleration step at the design point, run out to 8 s rather than 3 — long enough to
+          see where the response actually ends up. The feedforward covers only part of the command, so the crossing
+          you see is the integrator catching up, and the excess it settles above the command is the price of doing that
+          slowly. Switch on
+          η in the panel and the constant part of that overshoot disappears; the ladder below shows what each fix adds.</p>
+        <div id="resp-chart"></div>
+        <div id="beta-chart"></div>
+        <div id="mass-chart"></div>
+        <div class="cards" id="resp-cards"></div>
+        <div class="actions">
+          <button id="btn-ladder" class="ghost">Run the fix ladder · 5 builds</button>
+          <button id="btn-f12" class="ghost">Run the F-12 check · this vehicle</button>
+        </div>
+        <div id="f12-block"></div>
+        <div id="ladder-block"></div>
+      </div>
+
+      <!-- ---------- ENGAGEMENT ---------- -->
+      <div class="view" id="view-engagement" hidden>
+        <h3>The intercept, and what the noise does to it</h3>
+        <p class="lede">One deterministic shot, then a Monte Carlo with dispersions. CEP is the median miss — it is
+          reported next to p95 and max because a median hides the tail that actually matters — but only p95 is a
+          stable statistic, so treat it as the tail metric and the max as an anecdote with an n attached.</p>
+        <div class="actions">
+          <button id="btn-mc">Run Monte Carlo · 400 shots</button>
+          <button id="btn-rate" class="ghost">Demonstrate κ(f)</button>
+        </div>
+        <div id="eng-chart"></div>
+        <div class="cards" id="eng-cards"></div>
+        <div id="mc-block"></div>
+        <div id="rate-block"></div>
+      </div>
+
+      <!-- ---------- VERIFICATION ---------- -->
+      <div class="view" id="view-verify" hidden>
+        <h3>Why you should believe any of this</h3>
+        <p class="lede">The browser model is a port of an independently written reference implementation. These
+          checks run every time the page loads, comparing this build against stored reference values.</p>
+        <table id="verify-table"></table>
+        <h3 style="margin-top:18px">Equations actually integrated</h3>
+        <div class="eq">α = atan2(w<sub>body</sub>, u<sub>body</sub>)     β = asin(v<sub>body</sub> / |V|)</div>
+        <div class="eq">F<sub>z</sub> = −q̄·S·C<sub>Nα</sub>·α + q̄·S·C<sub>Nδ</sub>·δ<sub>p</sub>      M<sub>y</sub> = q̄SL·C<sub>mα</sub>·α + q̄SL·C<sub>mδ</sub>·δ<sub>p</sub> − q̄SL²/(2V)·12·q</div>
+        <div class="eq">a<sub>cmd</sub> = N·V<sub>c</sub>·λ̇ + ½·N·a<sub>T⊥</sub>      (augmented PN)</div>
+        <div class="eq">α<sub>cmd</sub> = −K<sub>a</sub>·a<sub>req</sub>      q<sub>cmd</sub> = k<sub>α</sub>(α<sub>cmd</sub>−α) + k<sub>i</sub>∫(α<sub>cmd</sub>−α)      δ<sub>p,cmd</sub> = K<sub>q</sub>(q<sub>cmd</sub>−q)</div>
+        <div class="eq">ω<sub>n</sub> = √(q̄·S·L·|C<sub>mα</sub>| / I<sub>yy</sub>)      K<sub>q</sub> = 2ζω<sub>n</sub>I<sub>yy</sub> / (q̄·S·L·|C<sub>mδ</sub>|)</div>
+        <h3 style="margin-top:18px">Fidelity, stated plainly</h3>
+        <ul class="notes">
+          <li class="warn">The aerodynamic deck is <b>L0 analytic</b>: linear theory with a capped transonic blend.
+            Valid for trends and control-loop design. Not valid for absolute coefficient accuracy. One validity
+            policy: nominal below M 0.90, <b>reduced confidence between M 0.90 and 1.30</b> (the blend band), nominal
+            above 1.30 on the supersonic-cap assumption. This build's reference design point, M 1.56, sits above the
+            blend, so its numbers rest on that cap.</li>
+          <li class="note">Replace it with a VSPAERO or DATCOM table of the same shape and every downstream number
+            changes with it — no code edits required.</li>
+          <li class="note">No seeker model beyond white LOS-rate noise; no glint, no clutter, no range-dependent SNR.</li>
+          <li class="warn">The residual miss is a difference of large terms. Feeding a<sub>T</sub> = 9.80665 where
+            the reference used 9.81 changes the ideal miss from 0.371 to 0.360 m — 3 % from a 0.03 % input change.
+            Compare miss numbers only within one convention, and never quote them to four digits.</li>
+          <li class="note">The Monte Carlo uses independent normal draws per run, so browser and reference statistics
+            agree statistically rather than digit for digit.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    GNC Studio 3.3 · core verified against the Phase-1 Python reference at load time · L0 deck, one validity policy (Table 5.1) · mass dynamics closed (F-12).
+    Static margin, control derivatives and gains are derived from geometry on every edit.
+  </footer>
+</div>
+
+<script>/*__CORE__*/</script>
+<script>const REF = /*__REF__*/;</script>
+<script>
+/* ============================================================
+   UI layer — state, derivation, charts, self-test
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const FIELDS = ["d","L","nose","mass","Iyy","Ixx","xCg","xFin","root","tip","span","nFin",
+                "propPct","mdot","isp",
+                "h0","v0","fpa","navN","guidHz","sig","aMax","dMax","dRate","tau",
+                "tgtV","tgtG","tgtR"];
+
+const PRESET_KEYS = ["REF-BF-202 · 150 mm"];
+
+const PRESETS = {
+  "REF-BF-202 · 150 mm": {d:0.150,L:2.000,nose:0.450,mass:75,Iyy:24,Ixx:0.80,xCg:1.450,xFin:1.700,
+    root:0.300,tip:0.120,span:0.180,nFin:4,h0:5000,v0:500,fpa:3,navN:4,guidHz:100,sig:0.05,
+    aMax:120,dMax:20,dRate:200,tau:0.015,tgtV:180,tgtG:1.0,tgtR:7000,
+    propPct:0,mdot:0,isp:220},
+  "Micro interceptor · 80 mm": {d:0.080,L:1.000,nose:0.220,mass:12,Iyy:2.2,Ixx:0.06,xCg:0.700,xFin:0.870,
+    root:0.160,tip:0.070,span:0.090,nFin:4,h0:3000,v0:420,fpa:2,navN:4,guidHz:100,sig:0.05,
+    aMax:150,dMax:18,dRate:250,tau:0.010,tgtV:150,tgtG:2.0,tgtR:3000,
+    propPct:25,mdot:0.9,isp:225},
+  "Sounding rocket · 200 mm": {d:0.200,L:2.600,nose:0.600,mass:140,Iyy:95,Ixx:3.2,xCg:1.950,xFin:2.300,
+    root:0.350,tip:0.150,span:0.220,nFin:4,h0:8000,v0:700,fpa:8,navN:3.5,guidHz:100,sig:0.05,
+    aMax:80,dMax:20,dRate:180,tau:0.020,tgtV:220,tgtG:0.5,tgtR:9000,
+    propPct:35,mdot:5.0,isp:210},
+};
+
+function readState(){
+  const g = {};
+  FIELDS.forEach(k => { g[k] = parseFloat($(k).value); });
+  // controller switches live outside FIELDS because they are boolean
+  g.swMass = $("sw-mass").getAttribute("aria-checked") === "true";
+  g.swEta = $("sw-eta").getAttribute("aria-checked") === "true";
+  g.swGS  = $("sw-gs").getAttribute("aria-checked") === "true";
+  g.kiMult = Math.max(1, parseFloat($("ki-mult").value) || 1);
+  return g;
+}
+function writeState(s){ FIELDS.forEach(k => { if (s[k] !== undefined) $(k).value = s[k]; }); }
+
+function buildModel(s){
+  const geo = {d:s.d, L:s.L, nose:s.nose, xCg:s.xCg, xFin:s.xFin,
+               root:s.root, tip:s.tip, span:s.span, nFin:s.nFin, mass:s.mass, Iyy:s.Iyy, Ixx:s.Ixx};
+  const deck = GNC.buildDeck(geo);
+  const aero = GNC.makeAero(deck);
+  const dg = GNC.deriveGeometry(geo);
+  const guidDiv = Math.max(1, Math.round(500 / s.guidHz));
+  const propFraction = Math.max(0, Math.min(0.7, (s.propPct || 0) / 100));
+  const mdot = Math.max(0, s.mdot || 0);
+  const isp = s.isp || 220;
+  const cfg = {
+    mass:s.mass, propFraction, isp,
+    mdot,                                  // input: kg/s of propellant
+    thrust: mdot * isp * 9.80665,          // derived: the motor that flow implies
+    massDynamics: !!s.swMass,
+    S_ref:dg.S_ref, d:s.d, Iyy:s.Iyy, Ixx:s.Ixx,
+    finSpan:s.span, finConfig:"cruciform_plus", rollCmdDeg:0,
+    deltaMaxDeg:s.dMax, deltaRateMaxDeg:s.dRate, tauAct:s.tau,
+    h0:s.h0, v0:s.v0, fpa0Deg:s.fpa,
+    tgtPos0:[s.tgtR, 0.25*s.tgtR*0, -s.h0], tgtVel0:[-s.tgtV, 0, 0],
+    tgtAcc:[0, s.tgtG*9.80665, 0], navRatio:s.navN, aMax:s.aMax, law:"APN",
+    sigmaLosDegS:s.sig, zeta:0.70, bwScale:1.0,
+    tEnd:12, dt:0.002, guidDiv, stepAccel:null,
+    disp:{mass:0.02, cn:0.10, ca:0.10, thrust:0.05, tau:0.20, gain:0.10, att_deg:0.17, misalign_m:0.0015},
+    // the three Phase-3 switches, default off
+    etaFF: !!s.swEta, gainSchedule: !!s.swGS, kiMult: s.kiMult || 1,
+  };
+  // put the target at the requested range, abeam the launcher
+  cfg.tgtPos0 = [s.tgtR, 0, -s.h0];
+  return {geo, deck, aero, dg, cfg, gains:GNC.gains(cfg, aero), guidDiv};
+}
+
+/* ---------- formatting ---------- */
+const nf = (x, n=2) => (Number.isFinite(x) ? x.toFixed(n) : "—");
+const sig3 = (x) => (Number.isFinite(x) ? x.toPrecision(3) : "—");
+
+/* ---------- SVG helpers ---------- */
+function svgEl(w,h,pad){
+  return {w,h,pad,parts:[],
+    add(s){this.parts.push(s)},
+    text(x,y,t,opt={}){this.add(`<text x="${x}" y="${y}" fill="${opt.fill||"#4a463f"}" font-size="${opt.size||9.5}" font-family="ui-monospace,Menlo,monospace" text-anchor="${opt.anchor||"start"}" ${opt.weight?`font-weight="${opt.weight}"`:""}>${t}</text>`)},
+    line(x1,y1,x2,y2,opt={}){this.add(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${opt.stroke||"#d8d2c6"}" stroke-width="${opt.w||1}" ${opt.dash?`stroke-dasharray="${opt.dash}"`:""}/>`)},
+    path(d,opt={}){this.add(`<path d="${d}" fill="${opt.fill||"none"}" stroke="${opt.stroke||"#2c5a5e"}" stroke-width="${opt.w||1.8}" ${opt.dash?`stroke-dasharray="${opt.dash}"`:""}/>`)},
+    rect(x,y,w2,h2,opt={}){this.add(`<rect x="${x}" y="${y}" width="${w2}" height="${h2}" fill="${opt.fill||"none"}" stroke="${opt.stroke||"none"}" ${opt.hatch?`fill-opacity="0.5"`:""}/>`)},
+    circle(x,y,r,opt={}){this.add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${opt.fill||"#a8412a"}" stroke="${opt.stroke||"none"}" stroke-width="${opt.sw||1}"/>`)},
+    out(){return `<svg class="chart" viewBox="0 0 ${this.w} ${this.h}" preserveAspectRatio="xMidYMid meet">${this.parts.join("")}</svg>`}
+  };
+}
+function niceTicks(lo, hi, n=4){
+  if (!(hi > lo)) { hi = lo + 1; }
+  const raw = (hi - lo) / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  const l = Math.floor(lo / step) * step;
+  const hh = Math.ceil(hi / step) * step;
+  const ticks = [];
+  for (let v = l; v <= hh + step * 1e-9; v += step) ticks.push(+v.toFixed(10));
+  const dec = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+  return {lo:l, hi:hh, step, ticks, dec};
+}
+
+function axes(s, xs, xr, xlab, yl, ylab){
+  const {w,h,pad} = s; const L=pad.l, R=w-pad.r, T=pad.t, B=h-pad.b;
+  const nt = niceTicks(yl[0], yl[1], 4);
+  const X = v => L + (v-xr[0])/(xr[1]-xr[0])*(R-L);
+  const Y = v => B - (v-nt.lo)/(nt.hi-nt.lo)*(B-T);
+  for (const v of nt.ticks){
+    s.line(L, Y(v), R, Y(v), {stroke:"#eeeae1"});
+    s.text(L-5, Y(v)+3, v.toFixed(nt.dec), {anchor:"end"});
+  }
+  for(const v of xs){
+    s.line(X(v), B, X(v), B+3, {stroke:"#c9c2b4"});
+    s.text(X(v), B+13, String(v), {anchor:"middle"});
+  }
+  s.line(L,B,R,B); s.line(L,T,L,B);
+  s.text((L+R)/2, h-3, xlab, {anchor:"middle", size:10});
+  s.add(`<text x="11" y="${(T+B)/2}" transform="rotate(-90 11 ${(T+B)/2})" fill="#4a463f" font-size="10" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">${ylab}</text>`);
+  return {X,Y,L,R,T,B,nt};
+}
+
+/* ---------- design view ---------- */
+function renderDesign(M){
+  const {dg, gains:g, deck} = M;
+  const r156 = deck.rows.reduce((a,b)=>Math.abs(b.M-g.mach)<Math.abs(a.M-g.mach)?b:a);
+  const sms = deck.rows.map(r=>r.sm);
+  const cards = [
+    ["Static margin", nf(r156.sm,2), "cal at design"],
+    ["C<sub>Nα</sub>", nf(r156.cn,1), "per rad"],
+    ["C<sub>mα</sub>", nf(r156.cma,1), "derived"],
+    ["C<sub>mδ</sub>", nf(Math.abs(r156.cmd),1), "per rad"],
+    ["ω<sub>n</sub>", nf(g.omegaN,1), "rad/s"],
+    ["K<sub>q</sub>", g.Kq.toFixed(4), "s/rad"],
+    ["Trim η (est.)", nf(1 - r156.sm / (dg.arm/dg.d), 2), "net / gross"],
+    ["Density", nf(dg.density,0), "kg/m³"],
+    ["Propellant", M.cfg.propFraction > 0 ? nf(M.cfg.propFraction * M.cfg.mass, 1) : "—", "kg of wet mass"],
+    ["Burn time", M.cfg.mdot > 0 ? nf(M.cfg.propFraction * M.cfg.mass / M.cfg.mdot, 1) : "—", "s at this ṁ"],
+    ["Thrust implied", M.cfg.mdot > 0 ? nf(M.cfg.thrust / 1000, 1) : "—", "kN, ṁ·Isp·g₀"],
+  ];
+  $("design-cards").innerHTML = cards.map(([k,v,u]) =>
+    `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+
+  const rows = [
+    ["Reference area S", nf(dg.S_ref*1e4,1), "cm²"],
+    ["Body volume", nf(dg.volume*1000,1), "L"],
+    ["Fineness L/d", nf(dg.fineness,1), "—"],
+    ["Fin area (exposed, 1 panel)", nf(dg.S_fin*1e4,1), "cm²"],
+    ["Fin aspect ratio", nf(dg.AR,2), "—"],
+    ["Total fin area / S", nf(dg.areaRatio*dg.nFin,2), "all panels"],
+    ["Moment arm (fin − cg)", nf(dg.arm,3), "m"],
+    ["Dynamic pressure q̄", nf(g.qbar/1000,1), "kPa"],
+    ["Design Mach", nf(g.mach,2), "—"],
+    ["Design bandwidth", nf(g.BW,1), "rad/s"],
+    ["Actuator lag at that bandwidth", nf(g.actLagDeg,1), "°"],
+    ["Implied mean density", nf(dg.density,0), "kg/m³"],
+  ];
+  $("design-table").innerHTML =
+    `<tr><th>Quantity</th><th style="text-align:right">Value</th><th>Unit</th></tr>` +
+    rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td style="color:var(--muted);font-size:11px">${r[2]}</td></tr>`).join("");
+
+  const notes = [];
+  if (r156.sm <= 0.02) notes.push(["err", `Static margin is ${nf(r156.sm,2)} cal — the airframe is statically unstable at the design point. Move the CG forward or enlarge the fin.`]);
+  else if (r156.sm < 0.35) notes.push(["warn", `Static margin ${nf(r156.sm,2)} cal is thin for an unguided launch: any CG tolerance will eat it.`]);
+  else if (r156.sm > 1.4) notes.push(["warn", `Static margin ${nf(r156.sm,2)} cal is high — the tail will spend most of its authority cancelling body lift, and agility will suffer.`]);
+  else notes.push(["ok", `Static margin ${nf(r156.sm,2)} cal at M ${nf(g.mach,2)} — a conventional, stable value.`]);
+
+  const negSm = deck.rows.filter(r=>r.sm <= 0.02);
+  if (negSm.length && r156.sm > 0.02){
+    // stable where it matters, but the margin crosses neutral somewhere on the map
+    notes.push(["warn", `Margin falls below neutral between M ${nf(negSm[0].M,2)} and M ${nf(negSm[negSm.length-1].M,2)},
+      while the design point stays at ${nf(r156.sm,2)} cal. The deck holds body C<sub>Nα</sub> constant as the fin
+      slope decays with Mach, so read that crossover as an indicator that the fin is undersized in supersonic flight —
+      not as a crossover Mach number. Moving the CG forward is the cheap remedy.`]);
+  } else if (negSm.length){
+    notes.push(["err", `Unstable between M ${nf(negSm[0].M,2)} and M ${nf(negSm[negSm.length-1].M,2)}.`]);
+  }
+  else notes.push(["ok", `Stable across the whole modelled range (M ${deck.rows[0].M}–${deck.rows[deck.rows.length-1].M}), minimum margin ${nf(Math.min(...sms),2)} cal.`]);
+
+  if (dg.density > 3500) notes.push(["err", `Implied mean density ${nf(dg.density,0)} kg/m³ exceeds solid steel for this envelope. The mass is incompatible with the volume — every result downstream is a property of an unbuildable vehicle.`]);
+  else if (dg.density > 2500) notes.push(["warn", `Implied mean density ${nf(dg.density,0)} kg/m³ is above the 1000–1800 kg/m³ band of real airframes. Plausible only if the body is mostly solid.`]);
+  else if (dg.density < 300) notes.push(["warn", `Implied density ${nf(dg.density,0)} kg/m³ is very low — check the mass and the length.`]);
+  else notes.push(["ok", `Implied mean density ${nf(dg.density,0)} kg/m³ sits inside the range real airframes occupy.`]);
+
+  if (dg.arm <= 0) notes.push(["err", "The fin aerodynamic centre is ahead of the CG — the tail cannot stabilise this vehicle at all."]);
+  if (g.actLagDeg > 30) notes.push(["err", `Actuator lag at the design bandwidth is ${nf(g.actLagDeg,0)}° — the loop will be dominated by the servo. Reduce bandwidth or use a faster actuator.`]);
+  else if (g.actLagDeg > 20) notes.push(["warn", `Actuator lag ${nf(g.actLagDeg,0)}° at the design bandwidth is high; expect a sluggish response at altitude.`]);
+  else notes.push(["ok", `Actuator lag ${nf(g.actLagDeg,0)}° at the design bandwidth — inside the usual 20° rule of thumb.`]);
+
+  notes.push(["note", "C<sub>mα</sub> is computed as −C<sub>Nα</sub>·SM and cannot be edited. Over-determined coefficient sets are what made the original parameter sheet self-contradictory."]);
+  $("design-notes").innerHTML = notes.map(([c,t])=>`<li class="${c}">${t}</li>`).join("");
+  return r156;
+}
+
+/* ---------- envelope ---------- */
+function renderEnvelope(M){
+  const {deck, gains:g} = M;
+  const S = svgEl(660,250,{l:44,r:14,t:12,b:30});
+  const sms = deck.rows.map(r=>r.sm);
+  const lo = Math.min(-0.08, Math.min(...sms) - 0.1);
+  const hi = Math.max(1.2, Math.max(...sms) + 0.15);
+  const A = axes(S, [0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0], [0.3,4.0], "Mach", [lo,hi], "static margin (cal)");
+  // transonic band
+  S.rect(A.X(0.9), A.T, A.X(1.3)-A.X(0.9), A.B-A.T, {fill:"#e8e2d4"});
+  S.text(A.X(1.1), A.T+11, "low-confidence", {anchor:"middle", size:8.5, fill:"#8a8272"});
+  S.line(A.L, A.Y(0), A.R, A.Y(0), {stroke:"#a8412a", w:1, dash:"3 3"});
+  S.text(A.R-2, A.Y(0)-4, "neutral", {anchor:"end", size:8.5, fill:"#a8412a"});
+  let d = "";
+  deck.rows.forEach((r,i)=>{ d += (i?"L":"M") + A.X(r.M) + " " + A.Y(r.sm) + " "; });
+  S.path(d, {stroke:"#2c5a5e", w:2});
+  const dm = deck.rows.reduce((a,b)=>Math.abs(b.M-g.mach)<Math.abs(a.M-g.mach)?b:a);
+  S.circle(A.X(dm.M), A.Y(dm.sm), 4, {fill:"#a8412a"});
+  S.text(A.X(dm.M)+7, A.Y(dm.sm)-6, `design M ${nf(dm.M,2)}`, {size:9});
+  $("env-chart").innerHTML = S.out() + `<div class="chart-cap">Static margin = (x_AC − x_cg)/d. Positive everywhere is the requirement, not a preference.</div>`;
+
+  const pick = [0.6,0.9,1.2,1.56,2.0,2.5,3.0,3.5,4.0];
+  const rows = pick.map(m=>{
+    const r = deck.rows.reduce((a,b)=>Math.abs(b.M-m)<Math.abs(a.M-m)?b:a);
+    return `<tr${Math.abs(r.M-g.mach)<0.03?' class="em"':''}><td class="num">${r.M.toFixed(2)}</td>
+      <td class="num">${r.cn.toFixed(2)}</td><td class="num">${r.cma.toFixed(2)}</td>
+      <td class="num">${Math.abs(r.cmd).toFixed(2)}</td><td class="num">${r.sm.toFixed(2)}</td>
+      <td>${r.sm>0.35?'<span class="pill">stable</span>':(r.sm>0.02?'<span class="pill">thin</span>':'<span class="pill hot">unstable</span>')}</td></tr>`;
+  }).join("");
+  $("env-table").innerHTML = `<tr><th>Mach</th><th style="text-align:right">C<sub>Nα</sub></th><th style="text-align:right">C<sub>mα</sub></th><th style="text-align:right">|C<sub>mδ</sub>|</th><th style="text-align:right">SM (cal)</th><th>Status</th></tr>` + rows;
+}
+
+/* ---------- rating ---------- */
+let lastRate = null;
+function renderRating(s){
+  const R = GNC.rate(s);
+  lastRate = R;
+  const cx=150, cy=150, r=104, A0=135, SW=270;
+  const P=(deg)=>[cx+r*Math.cos(deg*Math.PI/180), cy+r*Math.sin(deg*Math.PI/180)];
+  const arcPath=(from,to)=>{
+    const [x1,y1]=P(from), [x2,y2]=P(to); const large=(to-from)>180?1:0;
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  };
+  // grade the exact score, not its rounded display: 84.97 is a B, and rounding
+  // it to 85 first would print an A the core never returned
+  const col = R.score>=85 ? "#3f6b3a" : R.score>=62 ? "#a8730f" : "#a8412a";
+  const grade = R.score>=85 ? "A" : R.score>=75 ? "B" : R.score>=62 ? "C" : R.score>=48 ? "D" : "F";
+  let ticks = "";
+  for (let v=0; v<=100; v+=10){
+    const a=(A0+SW*v/100)*Math.PI/180, r1=r+6, r2=r+(v%50===0?13:10);
+    ticks += `<line x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy+r1*Math.sin(a)).toFixed(1)}"
+      x2="${(cx+r2*Math.cos(a)).toFixed(1)}" y2="${(cy+r2*Math.sin(a)).toFixed(1)}"
+      stroke="#cfc8b9" stroke-width="${v%50===0?1.7:0.8}"/>`;
+  }
+  $("gauge-holder").innerHTML = `<svg class="gauge" viewBox="0 0 300 236" role="img" aria-label="design score ${R.score.toFixed(0)} of 100">
+    <path d="${arcPath(A0, A0+SW)}" fill="none" stroke="#eae5da" stroke-width="15" stroke-linecap="round"/>
+    <path d="${arcPath(A0, A0+SW*Math.max(R.score,0.6)/100)}" fill="none" stroke="${col}" stroke-width="15" stroke-linecap="round"/>
+    ${ticks}
+    <text class="num" x="150" y="146" text-anchor="middle" style="font-size:34px">${R.score.toFixed(2)}</text>
+    <text class="den" x="150" y="168" text-anchor="middle">OF 100</text>
+    <text class="lbl" x="46" y="196" text-anchor="middle">0</text>
+    <text class="lbl" x="254" y="196" text-anchor="middle">100</text>
+    <text class="gr" x="150" y="206" text-anchor="middle" fill="${col}">${grade}</text>
+  </svg>`;
+
+  const headline =
+    R.score>=85 ? "This design holds together" :
+    R.score>=75 ? "Close — one weak joint" :
+    R.score>=62 ? "Flyable, with a named risk" :
+    R.score>=48 ? "Marginal by the numbers" : "Not a design yet";
+  $("rate-meta").innerHTML = `
+    <div class="tag" style="border-color:${col};color:${col}">Graded ${grade} · ${R.score.toFixed(2)} / 100</div>
+    <h3>${headline}</h3>
+    <p>${R.verdict}</p>
+    <div class="small">SM ${R.derived.sm.toFixed(2)} cal · η ${R.derived.eta.toFixed(2)} · α at a<sub>max</sub>
+      ${R.derived.alphaNeed.toFixed(0)}° · servo lag ${R.derived.lagDeg.toFixed(1)}° · M ${R.derived.mach.toFixed(2)}
+      · q̄ ${(R.derived.qbar/1000).toFixed(0)} kPa</div>`;
+
+  const top = R.moves.slice(0, 3);
+  $("rate-moves").innerHTML = top.length
+    ? top.map((m,i)=>`<div class="move${i===0?"":" good"}">
+        <div class="pts">+${m.pts.toFixed(1)}<small>pts</small></div>
+        <div class="t"><b>${m.label}</b>${m.text}</div></div>`).join("")
+    : `<div class="move good"><div class="pts">100<small>score</small></div>
+       <div class="t"><b>Nothing to recover</b>Every criterion sits inside its band. Further work here is refinement, not risk.</div></div>`;
+
+  $("rate-crit").innerHTML =
+    `<tr><th>Criterion</th><th style="text-align:right">Value</th><th>Score</th><th class="w" style="text-align:right">Weight</th></tr>` +
+    R.items.map(it=>{
+      const cls = it.score>=85?"":it.score>=55?" warn":" bad";
+      return `<tr title="${it.why.replace(/"/g,"&quot;")}">
+        <td>${it.label}<div class="why">${it.why}</div></td>
+        <td class="num" style="white-space:nowrap">${it.val} <span style="color:var(--muted);font-size:10.5px">${it.unit}</span></td>
+        <td class="bar"><div class="track"><div class="fill${cls}" style="width:${Math.max(it.score,1.5)}%"></div></div></td>
+        <td class="w" style="text-align:right">${it.weight}</td></tr>`;
+    }).join("");
+
+  const C = R.curve;
+  const S = svgEl(660,230,{l:44,r:14,t:12,b:34});
+  const yLo = Math.max(0, Math.floor((Math.min(...C.ys)-6)/10)*10);
+  const A = axes(S, C.xs.filter((_,i)=>i%2===0), [C.xs[0], C.xs[C.xs.length-1]],
+                 "CG station from nose (m)", [yLo, 100], "design score");
+  S.line(A.L, A.Y(85), A.R, A.Y(85), {stroke:"#3f6b3a", dash:"2 4", w:1});
+  S.text(A.R-2, A.Y(85)-4, "A", {anchor:"end", size:8.5, fill:"#3f6b3a"});
+  S.line(A.L, A.Y(62), A.R, A.Y(62), {stroke:"#a8730f", dash:"2 4", w:1});
+  S.text(A.R-2, A.Y(62)-4, "C", {anchor:"end", size:8.5, fill:"#a8730f"});
+  S.line(A.X(C.xNow), A.T, A.X(C.xNow), A.B, {stroke:"#a8412a", dash:"3 3", w:1});
+  let d="";
+  C.xs.forEach((x,i)=>{ d += (i?"L":"M") + A.X(x) + " " + A.Y(C.ys[i]) + " "; });
+  S.path(d, {stroke:"#2c5a5e", w:2});
+  S.circle(A.X(C.xNow), A.Y(R.score), 4.5);
+  S.text(A.X(C.xNow)+7, A.Y(R.score)-7, "you", {size:9, fill:"#a8412a"});
+  $("rate-curve").innerHTML = S.out() +
+    `<div class="chart-cap">Design score versus CG station, ±0.4 m, thirteen stations. Moving the CG forward buys
+      static margin and spends trim efficiency; the peak is where the two weighted curves cross. The vertical line is
+      your current x<sub>cg</sub>.</div>`;
+}
+
+/* ---------- response ---------- */
+let lastResp = null;
+function renderResponse(M){
+  const T_WIN = 8;
+  const cfgStep = {...M.cfg, stepAccel:[0,50,0], tEnd:T_WIN};
+  const res = GNC.simulate(cfgStep, M.aero, {dispersions:false, seed:3, probeEvery:10});
+  lastResp = res;
+  const P = res.probe.filter(p=>p.t<=T_WIN+1e-6);
+  const cmd = 50;
+  const S = svgEl(660,250,{l:44,r:14,t:12,b:30});
+  const peak = Math.max(cmd*1.1, Math.max(...P.map(p=>Math.max(0,p.aY)))*1.1);
+  const cross = P.find(p=>p.aY >= cmd);
+  const t90Cross = cross ? cross.t : NaN;
+  const A = axes(S, [1,2,3,4,5,6,7,8], [0,T_WIN], "time (s)", [0,peak], "lateral accel (m/s²)");
+  S.line(A.L, A.Y(cmd), A.R, A.Y(cmd), {stroke:"#a8412a", dash:"4 3", w:1.2});
+  S.text(A.R-2, A.Y(cmd)-5, "command 50 m/s²", {anchor:"end", size:8.5, fill:"#a8412a"});
+  let d="";
+  P.forEach((p,i)=>{ d += (i?"L":"M") + A.X(p.t) + " " + A.Y(Math.max(0,p.aY)) + " "; });
+  S.path(d, {stroke:"#2c5a5e", w:2});
+  const fin = P[P.length-1];
+  S.circle(A.X(fin.t), A.Y(Math.max(0,fin.aY)), 3.5);
+  $("resp-chart").innerHTML = S.out() + `<div class="chart-cap">Step response at M ${nf(M.gains.mach,2)}, q̄ ${nf(M.gains.qbar/1000,0)} kPa. It crosses the command at
+    ${Number.isFinite(t90Cross)?nf(t90Cross,1)+" s":"—"} and keeps going: no saturation is involved, only the feedforward
+    deficit being repaid by an integrator, slowly enough that the top of the trace is a standing bias rather than a peak.</div>`;
+
+  const B = svgEl(660,170,{l:44,r:14,t:10,b:28});
+  const bmin = Math.min(-0.5, Math.min(...P.map(p=>p.betaDeg))*1.15);
+  const bmax = Math.max(1, Math.max(...P.map(p=>p.betaDeg))*1.15);
+  const AB = axes(B, [1,2,3,4,5,6,7,8], [0,T_WIN], "time (s)", [bmin,bmax], "β (deg)");
+  let db="";
+  P.forEach((p,i)=>{ db += (i?"L":"M") + AB.X(p.t) + " " + AB.Y(p.betaDeg) + " "; });
+  B.path(db, {stroke:"#a8730f", w:1.8});
+  $("beta-chart").innerHTML = B.out() + `<div class="chart-cap">Incidence required to hold that command — the quantity the fin must fight.</div>`;
+
+  // mass trace: only meaningful when something actually burns
+  if (M.cfg.mdot > 0 && M.cfg.propFraction > 0){
+    const MS = svgEl(660,150,{l:52,r:14,t:10,b:28});
+    const mArr = P.map(p=>p.mass);
+    const mHi = Math.max(...mArr)*1.02, mLo = Math.min(...mArr)*0.97;
+    const AM = axes(MS, [1,2,3,4,5,6,7,8], [0,T_WIN], "time (s)", [mLo,mHi], "mass (kg)");
+    let dm="";
+    P.forEach((p,i)=>{ dm += (i?"L":"M") + AM.X(p.t) + " " + AM.Y(p.mass) + " "; });
+    MS.path(dm,{stroke:"#a8412f", w:1.8});
+    $("mass-chart").innerHTML = MS.out() +
+      `<div class="chart-cap">Live mass, ${M.cfg.massDynamics ? "carried through the equations of motion, the accelerometer and the scheduled gains" : "frozen at take-off value (F-12 artefact)"}.
+        ${nf(mArr[0],1)} → ${nf(mArr[mArr.length-1],1)} kg over ${nf(P[P.length-1].t,1)} s at ṁ = ${nf(M.cfg.mdot,2)} kg/s.</div>`;
+  } else {
+    $("mass-chart").innerHTML = `<div class="chart-cap">No motor entered — mass is constant at ${nf(M.cfg.mass,1)} kg.
+      Put a burn rate ṁ in the propellant block and this panel shows the mass the loop is actually flying.</div>`;
+  }
+
+  const frac = fin.aY / cmd;
+  const dg = M.dg;
+  const eta = 1 - M.deck.rows.reduce((a,b)=>Math.abs(b.M-M.gains.mach)<Math.abs(a.M-M.gains.mach)?b:a).sm / (dg.arm/dg.d);
+  const t90p = P.find(p=>p.aY >= 0.9*cmd);
+  const t90 = t90p ? t90p.t : NaN;
+  const peakA = Math.max(...P.map(p=>p.aY));
+  const cards = [
+    ["Steady state at 8 s", nf(fin.aY,1), "m/s²"],
+    ["End / command", (frac*100).toFixed(0)+"%", "of command at 8 s"],
+    ["Time to 90%", Number.isFinite(t90)?nf(t90,1)+" s":"never", "settling"],
+    ["Excess at 8 s", ((frac-1)*100).toFixed(0)+"%", "steady, not a transient"],
+    ["Incidence", nf(Math.abs(fin.betaDeg),1), "deg"],
+    ["Fin deflection", nf(Math.abs(fin.dyDeg),1), "deg"],
+    ["Trim η estimate", nf(eta,2), "1 − SM/ℓ"],
+    ["Fin headroom", nf(M.cfg.deltaMaxDeg - Math.abs(fin.dyDeg),1), "deg to limit"],
+  ];
+  // the feedforward ignores trim, so the integrator has to close the gap — and
+  // that is what produces the overshoot. Say so instead of retuning a model that
+  // is pinned to a verified reference.
+  const etaOn = $("sw-eta").getAttribute("aria-checked")==="true";
+  const gsOn  = $("sw-gs").getAttribute("aria-checked")==="true";
+  const kiM   = Math.max(1, parseFloat($("ki-mult").value)||1);
+  const ctlState = [etaOn?"η feedforward on":"η feedforward off",
+                    gsOn?"gain schedule on":"gain schedule off",
+                    `k_i × ${kiM}`].join(" · ");
+  cards.push(["WHY IT MISSES THE COMMAND", ctlState,
+    `Feedforward commands α = m·a<sub>req</sub>/(q̄·S·C<sub>Nα</sub>), which ignores that the fin must cancel part of
+     the body's lift. It therefore asks for only ~${(eta*100).toFixed(0)} % of the incidence the command needs
+     (η = 1 − SM/ℓ = ${nf(eta,2)}). The integral term supplies the missing ${(100-eta*100).toFixed(0)} % — and that
+     is where the ${((frac-1)*100).toFixed(0)} % steady excess and the ${Number.isFinite(t90)?nf(t90,1)+" s":"long"} climb
+     come from — a standing bias, not a transient. Folding η into K<sub>a</sub> removes both — that is the first switch in the panel.`]);
+  $("resp-cards").innerHTML = cards.map(([k,v,u])=>
+    `<div class="card" ${k==="WHY IT MISSES THE COMMAND"?'style="grid-column:1/-1"':''}><div class="k">${k}</div>
+      <div class="v" ${k==="WHY IT MISSES THE COMMAND"?'style="font-size:11.5px;font-family:var(--sans);line-height:1.45;font-weight:400"':''}>${v}</div>
+      <div class="u">${u}</div></div>`).join("");
+}
+
+/* ---------- fix ladder ---------- */
+function runLadder(){
+  const s = readState();
+  const M = buildModel(s);
+  const builds = [
+    ["As delivered", {}],
+    ["+ trim η", {etaFF:true}],
+    ["+ q̄ schedule", {etaFF:true, gainSchedule:true}],
+    ["+ k_i × 4", {etaFF:true, gainSchedule:true, kiMult:4}],
+    ["+ k_i × 10", {etaFF:true, gainSchedule:true, kiMult:10}],
+  ];
+  const cmd = 10, rows = [];
+  for (const [name, sw] of builds){
+    // constant mass and no thrust, so the only difference is the controller
+    const cfg = {...M.cfg, ...sw, propFraction:0, thrust:0, stepAccel:[0,cmd,0], tEnd:12};
+    const r = GNC.simulate(cfg, M.aero, {dispersions:false, seed:3, probeEvery:20});
+    const P = r.probe, last = P[P.length-1];
+    const peak = Math.max(...P.map(p=>p.aY));
+    const t90p = P.find(p=>p.aY >= 0.9*cmd);
+    rows.push({ name, peak:peak/cmd*100, t90:t90p?t90p.t:NaN, ss:last.aY/cmd*100,
+                sat:r.satFrac[0]*100 });
+  }
+  const best = rows.reduce((a,b)=>Math.abs(b.ss-100)<Math.abs(a.ss-100)?b:a);
+  $("ladder-block").innerHTML = `
+    <table class="ladder">
+      <tr><th>Build</th><th style="text-align:right">End / command</th><th style="text-align:right">Peak</th>
+          <th style="text-align:right">t to 90 %</th><th style="text-align:right">Fin saturated</th></tr>
+      ${rows.map(r=>`<tr class="${r===best?"best":""}">
+        <td>${r.name}</td><td class="num"><b>${r.ss.toFixed(0)} %</b></td>
+        <td class="num">${r.peak.toFixed(0)} %</td>
+        <td class="num">${Number.isFinite(r.t90)?r.t90.toFixed(1)+" s":"never"}</td>
+        <td class="num">${r.sat.toFixed(0)} %</td></tr>`).join("")}
+    </table>
+    <div class="chart-cap">10 m/s² lateral step, 12 s, constant mass, no seeker noise — the only thing that changes
+      between rows is the controller, so the "steady / command" column is the whole story: an airframe that reaches
+      31 % of a command it was told to fly is flying a third of it. On the reference airframe the published ladder runs
+      31 → 68 → 87 → 91 → 91 %; this build returns 31 → 74 → 87 → 91 → 91 % at the default 3° flight-path angle, and
+      a body-frame step also carries g·sin(γ) ≈ 0.5 m/s², 5 % of a 10 m/s² command, worth about two points of the
+      end-of-window column. At zero flight-path angle the reference run gives 33 → 72 → 88 → 93 → 93 %, which
+      brackets this build's rows to within 2.7 points: the two agree to the size of that bias, and neither is the
+      other's reference. The 0.1 s peak is the short period answering an instantaneous
+      incidence command, not a stability problem; a guidance command never looks like this step.</div>`;
+}
+
+/* ---------- F-12 check ---------- */
+function runF12(){
+  const s = readState();
+  const M = buildModel(s);
+  const cmd = 10;
+  const one = (live, fixes)=>{
+    const cfg = {...M.cfg, massDynamics:live, stepAccel:[0,cmd,0], tEnd:12, sigmaLosDegS:0};
+    if (fixes){ cfg.etaFF = true; cfg.gainSchedule = true; cfg.kiMult = 4; }
+    const r = GNC.simulate(cfg, M.aero, {dispersions:false, seed:3, probeEvery:50});
+    const P = r.probe;
+    return { ss:P[P.length-1].aY/cmd*100, peak:Math.max(...P.map(p=>p.aY))/cmd*100,
+             m0:P[0].mass, m1:P[P.length-1].mass };
+  };
+  if (!(M.cfg.mdot > 0 && M.cfg.propFraction > 0)){
+    $("f12-block").innerHTML = `<div class="chart-cap">No propellant entered, so the two mass models are identical by
+      construction — the F-12 check needs a motor. Set a burn rate ṁ above 0 and a propellant fraction above 0.</div>`;
+    return;
+  }
+  const a = one(false,false), b = one(true,false), c = one(false,true), d = one(true,true);
+  const row = (name, r, best)=>`<tr${best?' class="best"':''}><td>${name}</td><td class="num">${r.ss.toFixed(1)} %</td>
+      <td class="num">${r.peak.toFixed(0)} %</td><td class="num">${r.m0.toFixed(1)} → ${r.m1.toFixed(1)} kg</td></tr>`;
+  $("f12-block").innerHTML = `
+    <table class="ladder">
+      <tr><th>Mass model · controller</th><th style="text-align:right">End / command</th>
+          <th style="text-align:right">Peak</th><th style="text-align:right">Mass, start → end</th></tr>
+      ${row("Frozen mass · switches as set", a, false)}
+      ${row("Live mass · switches as set", b, true)}
+      ${row("Frozen mass · all three fixes on", c, false)}
+      ${row("Live mass · all three fixes on", d, true)}
+    </table>
+    <div class="chart-cap">One airframe, one command, four builds. Two readings matter.
+      <b>First</b>, the mass inconsistency is not one number: with the basic loop it is worth
+      ${(b.ss-a.ss).toFixed(1)} points of steady command, because a frozen take-off mass in the accelerometer scale factor
+      understates what the fin achieved by m₀/m_end = ${(a.m0/a.m1).toFixed(2)} — the loop then keeps pushing.
+      With the three fixes in place the same defect is worth only ${(d.ss-c.ss).toFixed(1)} points, because a scheduled
+      gain set already tracks q̄ and the η feedforward already sizes the fin. <b>Second</b>, that ordering is the point:
+      fixing mass does not fix the loop, and fixing the loop does not excuse the mass. Enable mass dynamics whenever the
+      propellant fraction exceeds about 10 % or thrust-to-weight exceeds 3; below that the correction is under a point
+      and either setting is defensible.</div>`;
+}
+
+/* ---------- engagement ---------- */
+let lastEng = null;
+function renderEngagement(M){
+  const res = GNC.simulate({...M.cfg, tEnd:10, sigmaLosDegS:0}, M.aero,
+                           {dispersions:false, seed:7, probeEvery:10});
+  lastEng = res;
+  const P = res.probe;
+  const S = svgEl(660,250,{l:48,r:14,t:12,b:30});
+  const A = axes(S, [1,2,3,4,5,6,7,8,9,10], [0,10], "time (s)", [1,15000], "range to target (m)");
+  // log-y needs its own mapping; keep the frame the axes pass drew
+  const L=A.L, R=A.R, T=A.T, B=A.B;
+  const Ylog = v => B - (Math.log10(Math.max(v,1))-0)/(Math.log10(15000)-0)*(B-T);
+  const Xt = t => L + (t/10)*(R-L);
+  S.parts = [];
+  for(const v of [1, 10, 100, 1000, 10000]){
+    S.line(L, Ylog(v), R, Ylog(v), {stroke:"#eeeae1"});
+    S.text(L-5, Ylog(v)+3, v >= 1000 ? (v/1000)+"k" : String(v), {anchor:"end"});
+  }
+  for(let t=1;t<=10;t++){ S.line(Xt(t),B,Xt(t),B+3,{stroke:"#c9c2b4"}); S.text(Xt(t),B+13,String(t),{anchor:"middle"}); }
+  S.line(L,B,R,B); S.line(L,T,L,B);
+  S.text((L+R)/2, S.h-3, "time (s)", {anchor:"middle", size:10});
+  S.add(`<text x="12" y="${(T+B)/2}" transform="rotate(-90 12 ${(T+B)/2})" fill="#4a463f" font-size="10" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">range (m, log)</text>`);
+  let d="";
+  P.forEach((p,i)=>{ d += (i?"L":"M") + Xt(p.t) + " " + Ylog(Math.max(p.range,1)) + " "; });
+  S.path(d,{stroke:"#2c5a5e", w:2});
+  const miss = res.miss[0], tc = res.tClose[0];
+  S.circle(Xt(tc), Ylog(Math.max(miss,1)), 4);
+  S.line(Xt(tc), B, Xt(tc), Ylog(Math.max(miss,1)), {stroke:"#a8412a", dash:"2 3", w:1});
+  S.text(Xt(tc)+6, Ylog(Math.max(miss,1))-5, `closest ${nf(miss,2)} m`, {size:8.5, fill:"#a8412a"});
+  $("eng-chart").innerHTML = S.out() + `<div class="chart-cap">Deterministic intercept: range closes to ${nf(miss,2)} m at t = ${nf(tc,2)} s with no noise and no dispersion.</div>`;
+
+  const Vc = M.cfg.v0 + M.cfg.tgtVel0[0]*-1;
+  const cards = [
+    ["Miss, 1 g target", nf(miss,2), "m"],
+    ["Time to closest", nf(tc,2), "s"],
+    ["Closing speed", nf(Vc,0), "m/s"],
+    ["Incidence peak", nf(Math.max(...P.map(p=>Math.abs(p.betaDeg))),1), "deg"],
+  ];
+  $("eng-cards").innerHTML = cards.map(([k,v,u])=>
+    `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+}
+
+/* ---------- Monte Carlo ---------- */
+function runMC(nRuns){
+  const M = buildModel(readState());
+  const miss = [];
+  for(let i=0;i<nRuns;i++){
+    const r = GNC.simulate(M.cfg, M.aero, {dispersions:true, seed:1000+i*37, history:false});
+    miss.push(r.miss[0]);
+  }
+  return GNC.stats(miss);
+}
+function renderMC(st, nRuns){
+  const heavy = st.max / Math.max(st.p95, 1e-9);
+  $("mc-block").innerHTML = `
+    <table>
+      <tr><th>Statistic</th><th style="text-align:right">Value (m)</th><th>What it tells you</th></tr>
+      <tr class="em"><td>CEP (median)</td><td class="num">${nf(st.cep,2)}</td><td>the headline number — and the one that hides the tail</td></tr>
+      <tr><td>p95</td><td class="num">${nf(st.p95,2)}</td><td>19 in 20 shots land inside this</td></tr>
+      <tr><td>Max</td><td class="num">${nf(st.max,2)}</td><td>worst of ${nRuns} — an order statistic, grows with n</td></tr>
+      <tr><td>1σ (per axis)</td><td class="num">${nf(st.gauss/1.1774,2)}</td><td>RSS of the dispersion sources</td></tr>
+      <tr><td>Max / p95</td><td class="num">${nf(heavy,2)}×</td><td>&gt;2.5 means a tail worth reporting separately</td></tr>
+      <tr><td>CEP / σ</td><td class="num">${nf(st.cep/(st.gauss/1.1774),2)}</td><td>Gaussian circular would give 1.18</td></tr>
+    </table>
+    <div class="chart-cap">${nRuns} shots · mass, C<sub>Nα</sub>, C<sub>A</sub>, thrust, actuator lag, loop gain,
+      attitude and misalignment dispersions.<br>
+      <b>CEP and p95 are the numbers that converge</b>: on this airframe they settle at 0.64 m and 1.15 m from 200
+      shots upward. The max does not — measured 2.1 m at n = 200, 3.3 m at n = 1000, stationary near 3.3 m at
+      n = 4000. Your figure will differ from those because the far tail is sparse — quote a max only with its
+      sample size, or quote p95 instead.</div>`;
+}
+
+/* ---------- kappa(f) demo ---------- */
+function renderRateSweep(){
+  const s = readState();
+  const M0 = buildModel(s);
+  // The rate effect is only observable with every other error source removed and
+  // the seeker noise lifted clear of the deterministic floor. With dispersions on,
+  // the miss sits on that floor and the sweep returns a flat line — which is
+  // exactly why the literature's kappas disagree.
+  const sigProbe = Math.max(s.sig, 0.5);
+  const rates = [50, 100, 200];
+  const rows = [];
+  for(const f of rates){
+    const M = buildModel({...s, guidHz:f, sig:sigProbe});
+    const miss = [];
+    for(let i=0;i<40;i++){
+      const r = GNC.simulate(M.cfg, M.aero, {dispersions:false, seed:900+i*13, history:false});
+      miss.push(r.miss[0]);
+    }
+    rows.push({f, cep:GNC.stats(miss).cep});
+  }
+  const xs = rows.map(r=>Math.log(r.f)), ys = rows.map(r=>Math.log(r.cep));
+  const n = xs.length;
+  const sx = xs.reduce((a,b)=>a+b,0), sy = ys.reduce((a,b)=>a+b,0);
+  const sxx = xs.reduce((a,b)=>a+b*b,0), sxy = xs.reduce((a,b,i)=>a+b*ys[i],0);
+  const slope = (n*sxy - sx*sy)/(n*sxx - sx*sx);
+  const floor = rows[rows.length-1].cep;
+
+  const verdict = slope < -0.15
+    ? `Measured exponent <b>${slope.toFixed(2)}</b>: the miss falls as f<sup>${slope.toFixed(2)}</sup>. The classical
+       κN·V<sub>c</sub>·σ·t<sub>go</sub>² has no rate term at all, so it silently assumes one — which is why fitted κ
+       values differ by an order of magnitude in the literature. This exponent is floor-limited: the miss is
+       √(floor² + noise²), so once the noise term falls to the ${nf(floor,2)} m floor more rate buys almost nothing.
+       The Phase-1 calibration, which subtracted the floor before fitting, obtained −0.51; this sweep cannot subtract
+       it reliably with three points.`
+    : `Measured exponent ${slope.toFixed(2)}: no resolvable rate dependence. The miss is set by the ${nf(floor,2)} m
+       floor rather than by seeker noise, so extra update rate will not help and a fitted κ here would be meaningless.`;
+
+  $("rate-block").innerHTML = `
+    <table>
+      <tr><th>Guidance rate</th><th style="text-align:right">CEP (m)</th><th>Change</th></tr>
+      ${rows.map((r,i)=>`<tr><td class="num">${r.f} Hz</td><td class="num">${nf(r.cep,2)}</td>
+        <td style="color:var(--muted);font-size:11.5px">${i?`${(r.cep/rows[i-1].cep).toFixed(2)}× vs ${rows[i-1].f} Hz`:"baseline"}</td></tr>`).join("")}
+    </table>
+    <div class="eq">d ln(miss) / d ln(f) = ${slope.toFixed(2)}      classical κ-form predicts 0.00      ideal −0.50</div>
+    <p class="lede" style="margin-top:6px">${verdict}</p>
+    <div class="chart-cap">Run with dispersions off and seeker noise held at ${sigProbe.toFixed(2)}°/s, 40 shots per
+      rate. With dispersions left on, this sweep returns a flat line — the miss sits on the dispersion floor and the
+      rate never gets a chance to matter.</div>`;
+}
+
+/* ---------- verification ---------- */
+// the fixture was generated on a constant-mass body with an 8 kN motor burning
+// 40 % of a 75 kg article; the UI presets are free to differ, so the reference
+// checks pin that motor and that mass convention explicitly. These rows test the
+// port, not the mass model.
+const REF_MOTOR = {thrust:8000, propFraction:0.40, isp:220, mdot:0, massDynamics:false};
+
+function selfTest(){
+  // reference geometry supplies the shape; the preset supplies the flight
+  // condition the fixture was generated with
+  // propPct 40 puts the gain design at the mid-burn mass the reference used
+  const M = buildModel({...PRESETS[PRESET_KEYS[0]], ...REF.geometry, propPct:40, mdot:0, isp:220});
+  const g = M.gains, ref = REF.gains;
+  const res = [];
+  // deck
+  let dmax = 0, dmaxLabel = "";
+  M.deck.rows.forEach((r,i)=>{
+    const rv = REF.deckRows[i];
+    if(!rv) return;
+    const dv = Math.max(Math.abs(r.cn-rv.cn), Math.abs(r.cma-rv.cma), Math.abs(Math.abs(r.cmd)-Math.abs(rv.cmd)));
+    if(dv>dmax){dmax=dv; dmaxLabel=`M ${r.M}`;}
+  });
+  res.push(["Aero deck coefficients", "max |Δ| over 75 Mach points", dmax, 1e-6, dmaxLabel]);
+  // gains
+  let gmax = 0;
+  for(const k of ["qbar","omega_n","BW","K_q","K_a","k_alpha","k_i"]){
+    const js = g[{qbar:"qbar",omega_n:"omegaN",BW:"BW",K_q:"Kq",K_a:"Ka",k_alpha:"kAlpha",k_i:"kInt"}[k]];
+    gmax = Math.max(gmax, Math.abs(js-ref[k])/Math.max(Math.abs(ref[k]),1e-12));
+  }
+  res.push(["Design-point gains", "max relative Δ (q̄, ω<sub>n</sub>, BW, K<sub>q</sub>, K<sub>a</sub>, k<sub>α</sub>, k<sub>i</sub>)", gmax, 1e-6, "7 values"]);
+  // step
+  const rs = GNC.simulate({...M.cfg, ...REF_MOTOR, stepAccel:[0,50,0], tEnd:3.0}, M.aero, {dispersions:false, seed:3, probeEvery:10});
+  let smax = 0;
+  for(const [t,v] of Object.entries(REF.step)){
+    const p = rs.probe.find(q=>Math.abs(q.t-Number(t))<1e-9);
+    if(p) smax = Math.max(smax, Math.abs(p.aY-v)/Math.max(Math.abs(v),1e-6));
+  }
+  res.push(["Step response", "max relative Δ across 31 samples", smax, 1e-6, "0–3 s"]);
+  // ideal miss
+  // the fixture was generated with this exact off-axis geometry; the UI's
+  // simplified target setup must not be used to judge the port
+  const refCfg = {...M.cfg,
+    tgtPos0:[5000,250,-5000], tgtVel0:[-180,25,0],
+    // the fixture was generated with the literal 9.81, not standard gravity;
+    // the residual miss is a difference of large terms, so 0.03 % in a_T moves
+    // it by 3 %. Compare only within the same convention.
+    tgtAcc:[0,9.81,0],
+    ...REF_MOTOR,
+    sigmaLosDegS:0, tEnd:12, guidDiv:5};
+  const ri = GNC.simulate(refCfg, M.aero, {dispersions:false, seed:7});
+  const dm = Math.abs(ri.miss[0]-REF.ideal.miss_m)/REF.ideal.miss_m;
+  res.push(["Ideal intercept miss", `${nf(ri.miss[0],4)} m vs reference ${nf(REF.ideal.miss_m,4)} m`, dm, 1e-4, "no noise, no dispersion"]);
+
+  const allOk = res.every(r=>r[2]<=r[3]);
+  $("verify-table").innerHTML = `<tr><th>Check</th><th>Detail</th><th style="text-align:right">Deviation</th><th>Result</th></tr>` +
+    res.map(([name,detail,dev,tol,extra])=>{
+      const ok = dev<=tol;
+      return `<tr><td>${name}</td><td style="color:var(--muted);font-size:11.5px">${detail}</td>
+        <td class="num">${dev.toExponential(1)}</td>
+        <td>${ok?'<span class="pill">PASS</span>':'<span class="pill hot">FAIL</span>'}</td></tr>`;
+    }).join("");
+  const badge = $("selftest-badge"), txt = $("selftest-text");
+  badge.classList.toggle("bad", !allOk);
+  txt.textContent = allOk
+    ? `self-test passed · model matches reference to ${Math.max(dmax,gmax,smax,1e-12).toExponential(0)}`
+    : "self-test FAILED — do not trust the numbers below";
+}
+
+/* ---------- wiring ---------- */
+let raf = null;
+function recompute(){
+  const s = readState();
+  const M = buildModel(s);
+  renderRating(s);
+  renderDesign(M);
+  renderEnvelope(M);
+  renderResponse(M);
+  renderEngagement(M);
+  $("mc-block").innerHTML = "";
+  $("rate-block").innerHTML = "";
+  $("ladder-block").innerHTML = "";
+  $("f12-block").innerHTML = "";
+}
+function schedule(){
+  if(raf) cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(()=>{ raf=null; try{ recompute(); }catch(e){ console.error(e); } });
+}
+
+function init(){
+  // presets
+  const pc = $("presets");
+  Object.keys(PRESETS).forEach(name=>{
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = ()=>{
+      writeState(PRESETS[name]);
+      $("sw-eta").setAttribute("aria-checked","false");
+      $("sw-gs").setAttribute("aria-checked","false");
+      $("ki-mult").value = 1;
+      schedule();
+    };
+    pc.appendChild(b);
+  });
+  writeState(PRESETS["REF-BF-202 · 150 mm"]);
+
+  FIELDS.forEach(k=>{ $(k).addEventListener("input", schedule); });
+
+  // controller switches
+  ["sw-eta","sw-gs","sw-mass"].forEach(id=>{
+    const b = $(id);
+    b.onclick = ()=>{
+      b.setAttribute("aria-checked", b.getAttribute("aria-checked")==="true" ? "false" : "true");
+      schedule();
+    };
+  });
+  $("ki-mult").addEventListener("input", schedule);
+
+  // tabs
+  document.querySelectorAll("#tabs button").forEach(btn=>{
+    btn.onclick = ()=>{
+      document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected","false"));
+      btn.setAttribute("aria-selected","true");
+      ["rate","design","envelope","response","engagement","verify"].forEach(v=>{
+        $("view-"+v).hidden = (v !== btn.dataset.view);
+      });
+    };
+  });
+
+  // self test first (so the badge is honest before anything else renders)
+  try{ selfTest(); }catch(e){ console.error(e); $("selftest-text").textContent="self-test error: "+e.message; $("selftest-badge").classList.add("bad"); }
+
+  try{ recompute(); }catch(e){ console.error(e); }
+
+  $("btn-mc").onclick = ()=>{
+    const btn = $("btn-mc");
+    btn.disabled = true; btn.textContent = "running 400 shots…";
+    setTimeout(()=>{
+      try{ const st = runMC(400); renderMC(st,400); }
+      catch(e){ console.error(e); $("mc-block").textContent = "error: "+e.message; }
+      btn.disabled = false; btn.textContent = "Run Monte Carlo · 400 shots";
+    }, 30);
+  };
+  $("btn-f12").onclick = ()=>{
+    const btn = $("btn-f12");
+    btn.disabled = true; btn.textContent = "running 2 builds…";
+    setTimeout(()=>{
+      try{ runF12(); }catch(e){ console.error(e); $("f12-block").textContent = "error: "+e.message; }
+      btn.disabled = false; btn.textContent = "Run the F-12 check · this vehicle";
+    }, 30);
+  };
+  $("btn-ladder").onclick = ()=>{
+    const btn = $("btn-ladder");
+    btn.disabled = true; btn.textContent = "running 5 builds…";
+    setTimeout(()=>{
+      try{ runLadder(); }catch(e){ console.error(e); $("ladder-block").textContent = "error: "+e.message; }
+      btn.disabled = false; btn.textContent = "Run the fix ladder · 5 builds";
+    }, 30);
+  };
+  $("btn-rate").onclick = ()=>{
+    const btn = $("btn-rate");
+    btn.disabled = true; btn.textContent = "sweeping…";
+    setTimeout(()=>{
+      try{ renderRateSweep(); }catch(e){ console.error(e); $("rate-block").textContent="error: "+e.message; }
+      btn.disabled = false; btn.textContent = "Demonstrate κ(f)";
+    }, 30);
+  };
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
