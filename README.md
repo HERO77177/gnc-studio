@@ -4,6 +4,8 @@ Reference implementation, six-degree-of-freedom simulation and reproducibility a
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25731624.svg)](https://doi.org/10.5281/zenodo.25731624)
 
+**Live bench:** [gnc-studio.pages.dev](https://gnc-studio.pages.dev). The same single file, running in a browser, nothing to install.
+
 ## What this is
 
 `archive/` is the reproducibility archive behind the paper, byte for byte as deposited on Zenodo (version 2.1, DOI above). It is the material behind the paper's data-availability statement:
