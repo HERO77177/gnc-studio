@@ -4,7 +4,7 @@ Reference implementation, six-degree-of-freedom simulation and reproducibility a
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25731624.svg)](https://doi.org/10.5281/zenodo.25731624)
 
-**Live bench:** [gnc-studio.pages.dev](https://gnc-studio.pages.dev). The deployed page is the deposited `archive/gnc-phase2/gnc-studio.html` plus a credit line in the footer and the one CSS rule that styles it; nothing else differs, and the archive in this repository is unchanged.
+**Live bench:** [gnc-studio.pages.dev](https://gnc-studio.pages.dev). The deployed page is the deposited `archive/gnc-phase2/gnc-studio.html` plus a credit line in the footer, the one CSS rule that styles it, and the Cloudflare Web Analytics beacon; nothing else differs, and the archive in this repository is unchanged.
 
 ## What this is
 
