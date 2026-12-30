@@ -41,7 +41,7 @@ cd archive/gnc-phase3 && python3 figs.py              # figures F1-F7 from the J
 cd archive/gnc-phase3 && python3 stats_errors.py      # CEP and exponent intervals, both floor fits
 cd archive/gnc-phase3 && python3 seed_sweep.py        # seed-to-seed reproducibility of the floor
 cd archive/gnc-phase3 && python3 floor_sensitivity.py # the 1000 Hz row and the two floor families
-cd archive/gnc-phase2 && python3 build.py             # rebuild the app from core and template
+cd archive/gnc-phase2 && python3 build.py             # rebuild the app into build/gnc-studio.html (never the archive copy)
 cd archive && python3 tools/manifest.py               # rewrite MANIFEST.md
 ```
 
